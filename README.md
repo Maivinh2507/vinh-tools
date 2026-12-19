@@ -1,6 +1,6 @@
 # Vinh Tools · Open Engineering Toolkit
 
-Seven small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. Switch between **Tiếng Việt** and **English** in all seven tools without losing entries. All examples are synthetic.
+Eight small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. Switch between **Tiếng Việt** and **English** in all eight tools without losing entries. All examples are synthetic.
 
 [Live demo](https://vinh-tools-5y6nhq.heyweb.page/) · [Latest release](https://github.com/Maivinh2507/vinh-tools/releases/latest) · [Test runs](https://github.com/Maivinh2507/vinh-tools/actions)
 
@@ -23,8 +23,25 @@ Choose Năng lượng. Enter 5 kW before, 3 kW after, 1,000 hours/year, 2,000 VN
 | Bảo trì | Calendar months from a fixed anchor day, capped at month end. No reminders. |
 | Tài chính | Constant year-end savings. TCO excludes discounting. ROI spans the whole period. NPV deducts initial cost and ignores taxes and resale. |
 | Liên kết | Temporary HTTPS bookmarks. Following a link contacts the external destination. |
+| Độ tin cậy | MTBF, MTTR and observed availability for one asset. |
 
 These estimates cannot establish electrical safety, equipment suitability or compliance. Verify inputs and results independently before making decisions.
+
+
+## Reliability · Độ tin cậy
+
+Use one repairable asset initially in service. Exclude scheduled maintenance and count non-overlapping failure outages within the required service window. One failure may still be open. This is an observed period summary, not a forecast or a safety assessment.
+
+| Metric | Formula | Synthetic example |
+| --- | --- | --- |
+| Uptime | Required hours − unplanned downtime | 480 − 12 = 468 h |
+| MTBF | Uptime / failures | 468 / 4 = 117 h |
+| MTTR | Active repair hours of completed restorations / completed restorations | 8 / 4 = 2 h |
+| Observed availability | Uptime / required hours | 468 / 480 = 97.5% |
+
+Waiting for spares counts against availability. It is excluded from active repair time, so MTBF / (MTBF + MTTR) need not equal observed availability. Zero failures or zero completed repairs leave the corresponding mean undefined.
+
+**Ví dụ** — Nhập 480, 12, 4, 4, 8 theo thứ tự. Kết quả là 117 giờ giữa các sự cố, 2 giờ sửa trung bình và độ sẵn sàng 97,5%. Nếu còn một sự cố mở, chỉ nhập thời gian sửa trực tiếp của các lần đã hoàn tất.
 
 ## Development
 
