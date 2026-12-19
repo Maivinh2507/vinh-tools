@@ -1,6 +1,27 @@
 # Vinh Tools · Open Engineering Toolkit
 
-Eleven small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. Switch between **Tiếng Việt** and **English** in all eleven tools without losing entries. All examples are synthetic.
+**How much is an air leak costing you?** Open a worked example, change one number and compare the result. All eleven tools run in a browser, with no sign-up, tracking scripts or paid API. Switch between English and Tiếng Việt without losing entries.
+
+| Try a fictional scenario | Change one input | Check the result |
+| --- | --- | --- |
+| [Compressed air](https://vinh-tools-5y6nhq.heyweb.page/?lang=en&example=cda#cda) · [Khí nén](https://vinh-tools-5y6nhq.heyweb.page/?lang=vi&example=cda#cda) | Halve the leak from 0.5 to 0.25 m³/min | Estimated annual loss falls from 12 to 6 million VND |
+| [Solar](https://vinh-tools-5y6nhq.heyweb.page/?lang=en&example=solar#solar) · [Điện mặt trời](https://vinh-tools-5y6nhq.heyweb.page/?lang=vi&example=solar#solar) | Increase self-consumption from 75% to 90% | Avoided purchases rise from 180 to 216 million VND/year |
+| [Reliability](https://vinh-tools-5y6nhq.heyweb.page/?lang=en&example=reliability#reliability) · [Độ tin cậy](https://vinh-tools-5y6nhq.heyweb.page/?lang=vi&example=reliability#reliability) | Cut downtime from 12 to 8 hours in 480 | Availability rises from 97.5% to about 98.33% |
+
+**Góp ý / Feedback** — [Tell us what worked or where you got stuck](https://github.com/Maivinh2507/vinh-tools/issues/new?template=feedback.md). Which input was unclear? Can you reproduce a different result with fictional values? Public issues require a GitHub account. Never include workplace data or personal details.
+
+**Thử nhanh** — Mở Khí nén ở bảng trên và giảm lưu lượng rò một nửa. Kết quả dự kiến giảm từ 12 xuống 6 triệu đồng/năm. [Gửi góp ý bằng tiếng Việt](https://github.com/Maivinh2507/vinh-tools/issues/new?template=feedback.md) với số liệu giả định. Nội dung góp ý sẽ công khai.
+
+## Where the solar energy goes
+
+```mermaid
+pie showData
+    title Example annual AC generation (kWh)
+    "Used on site" : 90000
+    "Not consumed on site" : 30000
+```
+
+Only the 90,000 kWh used on site offsets purchases in this example. The model assigns no revenue to the rest.
 
 [Live demo](https://vinh-tools-5y6nhq.heyweb.page/) · [Latest release](https://github.com/Maivinh2507/vinh-tools/releases/latest) · [Test runs](https://github.com/Maivinh2507/vinh-tools/actions)
 
@@ -8,7 +29,7 @@ Eleven small tools for maintenance and facility planners. Compare delivered cost
 
 **Cách dùng** — Mở index.html bằng Edge hoặc Chrome, chọn Tiếng Việt hoặc English, chọn công cụ và nhập dữ liệu giả định. Tải lại trang sẽ mất nội dung. Không nhập bí mật hoặc dữ liệu nội bộ.
 
-Vietnamese is the default on reload. Numeric results use the selected locale. Dates use day/month/year in both languages. Currency units do not change. Native controls such as date pickers follow browser settings.
+Vietnamese is the default unless the link specifies English. Reloading a demo restores its fictional values. Numeric results use the selected locale. Dates use day/month/year in both languages. Currency units do not change. Native controls such as date pickers follow browser settings.
 
 ## Try a calculation
 
