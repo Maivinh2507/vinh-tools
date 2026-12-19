@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-  <meta charset="utf-8" /><meta
+  <meta name="description" content="Free bilingual engineering calculators with offline support. Try solar self-consumption, compressed air leaks and equipment reliability."><meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><meta
@@ -235,6 +235,14 @@
     section, article, .results, label {overflow-wrap:anywhere; min-width:0}
     @media(max-width:620px){.switcher{float:none;width:fit-content;margin-bottom:14px} header{padding:18px}}
     @media print{.switcher{display:none}}
+    .start {margin:16px 0;background:white;padding:16px 20px;border-radius:18px}
+    .startline,.samples {display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+    .samples {margin:12px 0}
+    .samples a {flex:1 1 220px;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#eef7f5;font-weight:600;text-decoration:none}
+    .samples a:hover,.samples a:focus-visible {background:#cef1e6;text-decoration:underline}
+    .samples svg {width:38px;flex-shrink:0;fill:none;stroke:#007e6f}
+    #demoNote,#feedback {font-size:14px;color:#345660}
+    @media print{.start{display:none}}
   </style>
   <body>
     <header>
@@ -242,13 +250,34 @@
         <button id="vi" lang="vi" type="button">Tiếng Việt</button>
         <button id="en" lang="en" type="button">English</button>
       </div>
-      <small>VINH TOOLS &nbsp; / &nbsp; v0.4.0</small>
+      <small>VINH TOOLS &nbsp; / &nbsp; v0.5.0</small>
       <h1>Sổ tay vận hành</h1>
       <p>
         Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải
         lại trang.
       </p>
     </header>
+    <aside class="start" aria-label="Demo">
+      <div class="startline">
+        <strong id="demoHeading"></strong>
+        <a id="feedback" target="_blank" rel="noopener noreferrer" href="https://github.com/Maivinh2507/vinh-tools/issues/new?template=feedback.md"></a>
+      </div>
+      <div class="samples">
+        <a data-demo="solar" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="16" stroke="#cddfde" stroke-width="7"/><circle cx="22" cy="22" r="16" pathLength="100" stroke-dasharray="75 25" stroke-width="7" transform="rotate(-90 22 22)"/></svg>
+          <span></span>
+        </a>
+        <a data-demo="cda" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 44 44"><path stroke-width="3" stroke-linecap="round" d="M4 12h22a5 5 0 1 0-5-5M4 21h30a6 6 0 1 1-6 6M4 30h11a5 5 0 1 1-5 5"/></svg>
+          <span></span>
+        </a>
+        <a data-demo="reliability" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 44 44"><path stroke-width="3" stroke-linejoin="round" d="M2 24h10l5-15 8 26 5-11h12"/></svg>
+          <span></span>
+        </a>
+      </div>
+      <div id="demoNote"></div>
+    </aside>
     <nav aria-label="Công cụ"></nav>
     <section id="mua">
       <h2>Chi phí về nhà máy</h2>
@@ -908,8 +937,36 @@
         document.body,
         "Trang công khai · Xử lý trong trình duyệt · Không tự lưu. Kiểm tra bản in trước khi chia sẻ.",
       );
+      // Public links select fixed examples. No form values are read into URLs.
+      const samples = {
+        solar: [[100,1200,75,2000], "Tự dùng 75% điện mặt trời", "Use 75% of solar output"],
+        cda: [[0.5,0.1,2000,2000], "Rò khí nén 0,5 m³/phút", "Air leak of 0.5 m³/min"],
+        reliability: [[480,12,4,4,8], "Dừng 12 trong 480 giờ", "12 hours down in 480"]
+      };
+      const params = new URLSearchParams(location.search);
+      const example = params.get("example");
+      function localizeStart() {
+        const put = (id, vi, en) => document.getElementById(id).textContent = english ? en : vi;
+        put("demoHeading", "Thử số liệu mẫu trong tab mới", "Try a worked example in a new tab");
+        put("feedback", "Góp ý công khai trên GitHub ↗", "Give public feedback on GitHub ↗");
+        put("demoNote", "Chỉ chia sẻ số giả định. Liên kết góp ý không gửi dữ liệu đã nhập.", "Share fictional values only. The feedback link does not send your entries.");
+        for (const link of document.querySelectorAll("[data-demo]")) {
+          const id = link.dataset.demo;
+          link.href = "?lang=" + (english ? "en" : "vi") + "&example=" + id + "#" + id;
+          link.querySelector("span").textContent = samples[id][english ? 2 : 1];
+        }
+      }
+      function loadExample(id) {
+        if (!Object.hasOwn(samples,id) || location.hash !== "#" + id) return;
+        const grid = document.getElementById(id).querySelector(".grid");
+        const fields = [...grid.querySelectorAll("input")];
+        if (fields.some(input => input.value !== "")) return;
+        fields.forEach((input, i) => input.value = samples[id][0][i]);
+        grid.dispatchEvent(new Event("input", {bubbles:true}));
+      }
       function chooseLanguage(en) {
         english = en;
+        localizeStart();
         document.documentElement.lang = en ? "en" : "vi";
         document.title = "Vinh Tools | " + tr("Sổ tay vận hành");
         nav.setAttribute("aria-label", tr("Công cụ"));
@@ -921,7 +978,8 @@
       }
       document.getElementById("vi").onclick = () => chooseLanguage(false);
       document.getElementById("en").onclick = () => chooseLanguage(true);
-      chooseLanguage(false);
+      chooseLanguage(params.get("lang") === "en");
+      loadExample(example);
     </script>
   </body>
 </html>
