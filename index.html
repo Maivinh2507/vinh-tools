@@ -242,7 +242,7 @@
         <button id="vi" lang="vi" type="button">Tiếng Việt</button>
         <button id="en" lang="en" type="button">English</button>
       </div>
-      <small>VINH TOOLS &nbsp; / &nbsp; v0.3.0</small>
+      <small>VINH TOOLS &nbsp; / &nbsp; v0.4.0</small>
       <h1>Sổ tay vận hành</h1>
       <p>
         Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải
@@ -267,6 +267,36 @@
     </section>
     <script>
       const translations = {
+  "Khí nén": "Compressed air",
+  "Chi phí rò rỉ khí nén": "Compressed air leakage cost",
+  "Dùng lưu lượng rò đã đo và suất điện năng cùng điều kiện khí tự do. Chỉ tính giờ có áp. Ước tính theo suất điện trung bình. Mức tiết kiệm thực tế còn phụ thuộc điều khiển máy nén.": "Match the measured leak rate and specific energy to the same free-air reference. Count pressurized hours only. This estimate uses average specific energy. Actual savings depend on compressor controls.",
+  "Lưu lượng rò (m³/phút)": "Leak rate (m³/min)",
+  "Suất điện năng (kWh/m³)": "Specific energy (kWh/m³)",
+  "Giờ có áp/năm": "Pressurized hours/year",
+  "Khí thất thoát/năm": "Annual air loss",
+  "Công suất tương đương": "Equivalent power",
+  "Điện năng tổn thất/năm": "Annual energy loss",
+  "Chi phí rò rỉ/năm": "Annual leakage cost",
+  "Tải lạnh nước và hệ số COP": "Chilled water load and COP",
+  "Dùng nước sạch, không pha glycol. Đo đồng thời ở trạng thái ổn định. Giả định 1.000 kg/m³ và 4,186 kJ/kg·K. COP chỉ tính điện chiller, không tính bơm và quạt ngoài máy. Dùng để ước tính vận hành.": "Use plain water without glycol and simultaneous steady-state readings. Assumes 1,000 kg/m³ and 4.186 kJ/kg·K. COP excludes external pumps and fans. For operating estimates only.",
+  "Lưu lượng nước lạnh (m³/h)": "Chilled water flow (m³/h)",
+  "Nhiệt độ nước cấp (°C)": "Supply temperature (°C)",
+  "Nhiệt độ nước hồi (°C)": "Return temperature (°C)",
+  "Công suất điện chiller (kW)": "Chiller input power (kW)",
+  "Nước hồi lạnh hơn nước cấp. Kiểm tra lại điểm đo.": "Return water is colder than supply. Check measurement points.",
+  "Chênh nhiệt hồi − cấp": "Return minus supply",
+  "Tải lạnh": "Cooling load",
+  "Điện mặt trời": "Solar",
+  "Sản lượng và giá trị điện tự dùng": "Generation and self-consumption value",
+  "Nhập suất phát AC sau tổn thất và giới hạn phát. Tỷ lệ tự dùng tính trên sản lượng AC. Chỉ tính tiền điện mua tránh được theo đơn giá bình quân. Không tính doanh thu bán điện, thuế hoặc chi phí vận hành.": "Use AC yield after losses and curtailment. Self-consumption is a share of AC generation. Only avoided purchases at a flat rate are valued. Excludes export revenue, taxes and operating costs.",
+  "Công suất DC (kWp)": "DC capacity (kWp)",
+  "Suất phát AC (kWh/kWp/năm)": "AC yield (kWh/kWp/year)",
+  "Tỷ lệ tự dùng (%)": "Self-consumption (%)",
+  "Giá điện mua tránh được (đ/kWh)": "Avoided purchase price (VND/kWh)",
+  "Sản lượng AC/năm": "Annual AC generation",
+  "Điện tự dùng/năm": "Annual self-consumption",
+  "Điện không tự dùng/năm": "Annual energy not consumed on site",
+  "Tiền điện tránh mua/năm": "Annual avoided purchases",
   "Độ tin cậy": "Reliability",
   "MTBF, MTTR và độ sẵn sàng": "MTBF, MTTR and availability",
   "Một thiết bị hoạt động tốt đầu kỳ. Chỉ tính giờ yêu cầu vận hành, loại trừ bảo trì có kế hoạch. Giờ dừng gồm cả chờ vật tư và sự cố chưa xong. Giờ sửa chỉ tính thời gian sửa trực tiếp của các lần đã khôi phục, không cộng giờ công. Ví dụ theo thứ tự các ô: 480, 12, 4, 4, 8.": "One repairable asset, operational at the start. Use required service hours excluding planned maintenance. Include waiting time and ongoing outages in downtime. Count only active repair time for completed restorations, not person-hours. Example in field order: 480, 12, 4, 4, 8.",
@@ -805,6 +835,54 @@
           if (failures && !down)
             results["Kiểm tra dữ liệu"] = "Có sự cố nhưng giờ dừng bằng 0. Kiểm tra độ chính xác ghi nhận.";
           return results;
+        },
+      );
+      panel(
+        "cda", "Khí nén", "Chi phí rò rỉ khí nén",
+        "Dùng lưu lượng rò đã đo và suất điện năng cùng điều kiện khí tự do. Chỉ tính giờ có áp. Ước tính theo suất điện trung bình. Mức tiết kiệm thực tế còn phụ thuộc điều khiển máy nén.",
+        [["Lưu lượng rò (m³/phút)"], ["Suất điện năng (kWh/m³)", pos],
+         ["Giờ có áp/năm", 0, 8784], ["Giá điện (đ/kWh)"]],
+        (flow, specific, hours, price) => {
+          const volume = flow * 60 * hours;
+          const energy = volume * specific;
+          return {
+            "Khí thất thoát/năm": fmt(volume) + " m³",
+            "Công suất tương đương": fmt(flow * 60 * specific) + " kW",
+            "Điện năng tổn thất/năm": fmt(energy) + " kWh",
+            "Chi phí rò rỉ/năm": cash(energy * price),
+          };
+        },
+      );
+      panel(
+        "hvac", "HVAC", "Tải lạnh nước và hệ số COP",
+        "Dùng nước sạch, không pha glycol. Đo đồng thời ở trạng thái ổn định. Giả định 1.000 kg/m³ và 4,186 kJ/kg·K. COP chỉ tính điện chiller, không tính bơm và quạt ngoài máy. Dùng để ước tính vận hành.",
+        [["Lưu lượng nước lạnh (m³/h)", pos], ["Nhiệt độ nước cấp (°C)", 0, 100],
+         ["Nhiệt độ nước hồi (°C)", 0, 100], ["Công suất điện chiller (kW)", pos]],
+        (flow, supply, returning, power) => {
+          const delta = returning - supply;
+          if (delta < 0) throw Error("Nước hồi lạnh hơn nước cấp. Kiểm tra lại điểm đo.");
+          const cooling = flow * delta * 4.186 / 3.6;
+          return {
+            "Chênh nhiệt hồi − cấp": fmt(delta) + " K",
+            "Tải lạnh": fmt(cooling) + " kW",
+            "COP": fmt(cooling / power),
+          };
+        },
+      );
+      panel(
+        "solar", "Điện mặt trời", "Sản lượng và giá trị điện tự dùng",
+        "Nhập suất phát AC sau tổn thất và giới hạn phát. Tỷ lệ tự dùng tính trên sản lượng AC. Chỉ tính tiền điện mua tránh được theo đơn giá bình quân. Không tính doanh thu bán điện, thuế hoặc chi phí vận hành.",
+        [["Công suất DC (kWp)", pos], ["Suất phát AC (kWh/kWp/năm)", 0, 8784],
+         ["Tỷ lệ tự dùng (%)", 0, 100], ["Giá điện mua tránh được (đ/kWh)"]],
+        (capacity, yieldAC, share, price) => {
+          const generated = capacity * yieldAC;
+          const used = generated * (share / 100);
+          return {
+            "Sản lượng AC/năm": fmt(generated) + " kWh",
+            "Điện tự dùng/năm": fmt(used) + " kWh",
+            "Điện không tự dùng/năm": fmt(generated - used) + " kWh",
+            "Tiền điện tránh mua/năm": cash(used * price),
+          };
         },
       );
       tools.forEach(([id, name]) => {
