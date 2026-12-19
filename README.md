@@ -1,10 +1,14 @@
 # Vinh Tools · Open Engineering Toolkit
 
-Seven small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. The interface is in Vietnamese. All examples are synthetic.
+Seven small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. Switch between **Tiếng Việt** and **English** in all seven tools without losing entries. All examples are synthetic.
+
+[Live demo](https://vinh-tools-5y6nhq.heyweb.page/) · [Latest release](https://github.com/Maivinh2507/vinh-tools/releases/latest) · [Test runs](https://github.com/Maivinh2507/vinh-tools/actions)
 
 **Run locally** — Download index.html, open it in a modern browser and choose a tab. No build, account, API key or internet connection is needed. Use Print to save a local PDF before reloading. The app has no database, analytics or automatic saving.
 
-**Cách dùng** — Mở index.html bằng Edge hoặc Chrome, chọn công cụ và nhập dữ liệu giả định. Tải lại trang sẽ mất nội dung. Không nhập bí mật hoặc dữ liệu nội bộ.
+**Cách dùng** — Mở index.html bằng Edge hoặc Chrome, chọn Tiếng Việt hoặc English, chọn công cụ và nhập dữ liệu giả định. Tải lại trang sẽ mất nội dung. Không nhập bí mật hoặc dữ liệu nội bộ.
+
+Vietnamese is the default on reload. Numeric results use the selected locale. Dates use day/month/year in both languages. Currency units do not change. Native controls such as date pickers follow browser settings.
 
 ## Try a calculation
 
@@ -24,6 +28,6 @@ These estimates cannot establish electrical safety, equipment suitability or com
 
 ## Development
 
-Run `node tests.cjs` from the project root with Node.js 20+ and full ICU. No dependency installation. The checks exercise calculation callbacks, not the browser UI. For manual review, compare two synthetic quotes, leave one fee blank and confirm ranking is withheld. Then enter zero, confirm both bids and verify the cheaper total. Reload to check that entries disappear.
+Run `node tests.cjs` from the project root with Node.js 20+ and full ICU. No dependency installation. Run `node browser-check.cjs` with Google Chrome installed (or set CHROME to the executable path) for ranking, validation and language-switch checks in both languages. For manual review, compare two synthetic quotes, leave one fee blank and confirm ranking is withheld. Then enter zero, confirm both bids and verify the cheaper total. Reload to check that entries disappear.
 
 See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). Released under the [MIT license](LICENSE).
