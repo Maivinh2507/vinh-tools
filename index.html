@@ -229,10 +229,20 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
+  .switcher {float:right; display:flex; padding:3px; border-radius:12px; background:#072333}
+    .switcher button {background:transparent; color:white; padding:7px 12px}
+    .switcher button[aria-pressed=true] {background:#77e2ca; color:#06283d}
+    section, article, .results, label {overflow-wrap:anywhere; min-width:0}
+    @media(max-width:620px){.switcher{float:none;width:fit-content;margin-bottom:14px} header{padding:18px}}
+    @media print{.switcher{display:none}}
   </style>
   <body>
     <header>
-      <small>VINH TOOLS &nbsp; / &nbsp; 07 CÔNG CỤ</small>
+      <div class="switcher" role="group" aria-label="Ngôn ngữ / Language">
+        <button id="vi" lang="vi" type="button">Tiếng Việt</button>
+        <button id="en" lang="en" type="button">English</button>
+      </div>
+      <small>VINH TOOLS &nbsp; / &nbsp; v0.2.0</small>
       <h1>Sổ tay vận hành</h1>
       <p>
         Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải
@@ -256,7 +266,138 @@
       </p>
     </section>
     <script>
-      const money = (x) => x.toLocaleString("vi-VN") + " ₫",
+      const translations = {
+  "Sổ tay vận hành": "Operations toolkit",
+  "Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải lại trang.": "Use public or synthetic data only. Reloading the page clears all entries.",
+  "Công cụ": "Tools",
+  "Chi phí về nhà máy": "Delivered cost comparison",
+  "So cùng số lượng và phạm vi cung cấp. Nhập tổng giá chào cho cả lô. Các khoản bổ sung tính bằng VND, chỉ nhập phần chưa có trong giá chào. Nhập 0 nếu đã bao gồm hoặc không phát sinh, để trống nếu chưa rõ.": "Compare the same quantity and scope. Enter the total quoted price for the entire lot. Add only charges not already included, in VND. Use zero for included or inapplicable charges. Leave unknown costs blank.",
+  "＋ Thêm phương án": "＋ Add quote",
+  "Chỉ dùng số liệu giả định. Không nhập thông tin nội bộ. Trang không lưu dữ liệu sau khi tải lại. Hãy lưu PDF trước khi đóng.": "Use synthetic figures only. Do not enter confidential information. Save a PDF before closing the tab.",
+  "Phương án": "Quote",
+  "Giá chào cả lô": "Total quoted price",
+  "Đồng tiền": "Currency",
+  "Tỷ giá VND / USD": "Exchange rate (VND per USD)",
+  "Vận chuyển và giao nhận": "Freight and handling",
+  "Thuế và phí không được hoàn": "Non-refundable taxes and fees",
+  "Lắp đặt, chạy thử và chi phí khác": "Installation, commissioning and other costs",
+  "Kỹ thuật và an toàn": "Technical and safety review",
+  "Chờ xác nhận": "Pending",
+  "Đã xác nhận đạt": "Confirmed compliant",
+  "Không đạt": "Rejected",
+  "Tên hoặc mã": "Name or reference",
+  "Bỏ phương án": "Remove quote",
+  "Bỏ phương án này?": "Remove this quote?",
+  "Kiểm tra": "Check",
+  "số tiền": "amount",
+  "phương án đủ dữ liệu và đã xác nhận đạt.": "quotes complete and confirmed compliant.",
+  "Cần ít nhất hai để so sánh.": "At least two are required for comparison.",
+  "Mức thấp nhất trong nhóm này là": "Lowest eligible cost",
+  "Chưa xếp hạng": "Not ranked",
+  "Cao hơn": "Above minimum by",
+  "Chi phí thấp nhất": "Lowest cost",
+  "Báo giá": "Quotes",
+  "Nhập lại": "Reset",
+  "Nhập đủ các ô và kiểm tra đơn vị, giới hạn.": "Complete every field and check units and limits.",
+  "Giá trị vượt giới hạn.": "Value out of range.",
+  "Điện": "Electrical",
+  "Dòng điện, công suất và sụt áp": "Current, power and voltage drop",
+  "Ước tính AC hình sin, tải ổn định, hệ số công suất trễ. Ba pha cân bằng dùng điện áp dây. Nhập R và X mỗi pha tại điều kiện vận hành. Không dùng kết quả để duyệt cáp, bảo vệ hoặc thao tác điện.": "Steady sinusoidal AC with lagging power factor. Use line-to-line voltage for balanced three-phase loads. Enter per-phase R and X at operating conditions. Do not use these estimates to approve cables, protective devices or switching operations.",
+  "Hệ điện": "Supply",
+  "Ba pha": "Three-phase",
+  "Một pha": "Single-phase",
+  "Biết trước": "Known quantity",
+  "Công suất điện vào (kW)": "Electrical input power (kW)",
+  "Dòng tải (A)": "Load current (A)",
+  "Giá trị đã biết": "Known value",
+  "Điện áp (V)": "Voltage (V)",
+  "Chiều dài một chiều (m)": "One-way length (m)",
+  "Dòng tải": "Load current",
+  "Công suất tác dụng": "Active power",
+  "Sụt áp ước tính": "Estimated voltage drop",
+  "Năng lượng": "Energy",
+  "Điện năng và hoàn vốn": "Energy use and payback",
+  "So sánh cùng số giờ chạy, cùng đơn giá bình quân. Hoàn vốn đơn giản chỉ xét tiền điện.": "Assumes the same runtime and flat tariff. Simple payback includes electricity savings only.",
+  "Tải cũ (kW)": "Existing load (kW)",
+  "Tải mới (kW)": "New load (kW)",
+  "Giờ chạy/năm": "Operating hours per year",
+  "Giá điện (đ/kWh)": "Electricity price (VND/kWh)",
+  "Đầu tư (đ)": "Capital cost (VND)",
+  "Điện cũ → mới (kWh/năm)": "Existing → new (kWh/year)",
+  "Điện tiết kiệm/năm": "Annual energy savings",
+  "Tiền tiết kiệm/năm": "Annual cost savings",
+  "Hoàn vốn": "Simple payback",
+  "Không có tiết kiệm dương": "No positive savings",
+  "Mô phỏng tổn thất lao động": "Downtime labor cost",
+  "Một kịch bản độc lập. Dùng giờ sản xuất thực mất sau dự phòng. Không cộng lặp tần suất chung cho nhiều nguyên nhân. Chưa gồm vật tư, doanh thu hoặc thiệt hại khác.": "Model one independent scenario. Use actual production hours lost after backup. Do not assign the same pooled frequency to multiple causes and sum them. Excludes materials, revenue and other losses.",
+  "Số người bị ảnh hưởng": "People affected",
+  "Giờ mất/người/sự kiện": "Hours lost per person per event",
+  "Đơn giá OT (đ/người·giờ)": "Overtime rate (VND/person-hour)",
+  "Tần suất (sự kiện/năm)": "Frequency (events/year)",
+  "Số người phải là số nguyên.": "Enter a whole number of people.",
+  "Giờ công/sự kiện": "Person-hours per event",
+  "Tổn thất/sự kiện": "Cost per event",
+  "Kỳ vọng/năm": "Expected annual cost",
+  "Bỏ": "Remove",
+  "Bảo trì": "Maintenance",
+  "Lập lịch bảo trì": "Maintenance schedule",
+  "Dùng mã giả định. Tính theo ngày gốc, giới hạn ở cuối tháng ngắn. Lịch chỉ nằm trong tab này, không gửi nhắc tự động.": "Use a fictional ID. Dates follow the original day, capped at the end of shorter months. Dates use day/month/year. The schedule stays in this tab only. No automatic reminders.",
+  "Mã thiết bị": "Equipment ID",
+  "Ngày PM gần nhất": "Last maintenance date",
+  "Chu kỳ (tháng)": "Interval (months)",
+  "Số kỳ": "Number of occurrences",
+  "Chu kỳ và số kỳ phải nguyên.": "Interval and occurrence count must be whole numbers.",
+  "Kiểm tra năm.": "Check the year.",
+  "Kỳ tiếp theo": "Next due date",
+  "Lịch dự kiến": "Planned dates",
+  "Thêm vào lịch": "Add to schedule",
+  "Tài chính": "Finance",
+  "ROI, TCO và NPV": "ROI, TCO and NPV",
+  "So sánh với giữ nguyên hiện trạng. Dòng tiền đều cuối năm, không xét thuế, lạm phát hay giá trị thanh lý. TCO chưa chiết khấu. ROI tính trên vốn ban đầu cho cả kỳ.": "Compare against current operations. Equal year-end cash flows exclude taxes, inflation and resale value. TCO is undiscounted. ROI covers the entire period relative to initial capital.",
+  "Vốn đầu tư (đ)": "Initial investment (VND)",
+  "Chi phí hiện tại (đ/năm)": "Current annual cost (VND)",
+  "Chi phí mới (đ/năm)": "New annual cost (VND)",
+  "Số năm": "Years",
+  "Chiết khấu (%/năm)": "Annual discount rate (%)",
+  "Số năm phải nguyên.": "Enter a whole number of years.",
+  "TCO hiện tại": "Current TCO",
+  "TCO phương án mới": "Proposed TCO",
+  "ROI cả kỳ": "Full-period ROI",
+  "NPV gia tăng": "Incremental NPV",
+  "Liên kết": "Links",
+  "Liên kết cá nhân": "Personal bookmarks",
+  "Chỉ dùng địa chỉ HTTPS công khai. Không nhập liên kết nội bộ, mã truy cập hoặc thông tin đăng nhập. Chỉ truy cập trang đích khi bấm liên kết.": "Use public HTTPS addresses only. Do not enter internal links, access codes or credentials. A destination is contacted only when you follow its link.",
+  "Tên gợi nhớ": "Display name",
+  "Địa chỉ HTTPS": "HTTPS address",
+  "Dùng URL HTTPS công khai sạch, không kèm tham số.": "Use a public HTTPS URL without credentials, query parameters or fragments.",
+  "Tên miền đích": "Destination domain",
+  "Thêm liên kết": "Add bookmark",
+  "In / Lưu PDF": "Print / Save PDF",
+  "Trang công khai · Xử lý trong trình duyệt · Không tự lưu. Kiểm tra bản in trước khi chia sẻ.": "Public page · Calculated in your browser · No automatic saving. Review printouts before sharing."
+};
+      let english = false;
+      const refresh = [];
+      const locale = () => english ? "en-US" : "vi-VN";
+      const originals = new WeakMap();
+      function tr(value) {
+        const key = value.trim().replace(/\s+/g, " ");
+        return english && Object.hasOwn(translations, key)
+          ? value.replace(value.trim(), translations[key]) : value;
+      }
+      // Translate only UI text nodes, never typed values or user-created names.
+      function translateLabels(root) {
+        for (const element of root.querySelectorAll("h1,h2,p,button,option,label,footer")) {
+          if (element.closest(".switcher")) continue;
+          for (const node of element.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE) continue;
+            if (!originals.has(node)) originals.set(node, node.data);
+            node.data = tr(originals.get(node));
+          }
+        }
+        for (const field of root.querySelectorAll("input[placeholder]"))
+          field.placeholder = tr("Tên hoặc mã");
+      }
+      const money = (x) => x.toLocaleString(locale()) + " ₫",
         labels = [
           "Phương án",
           "Giá chào cả lô",
@@ -293,11 +434,12 @@
             )
             .join("") + "<output></output><br><button> Bỏ phương án </button>";
         cards.append(a);
+        translateLabels(a);
         values.forEach(
           (v, i) => (a.querySelectorAll("input,select")[i].value = v),
         );
         a.querySelector("button").onclick = () => {
-          if (confirm("Bỏ phương án này?")) {
+          if (confirm(tr("Bỏ phương án này?"))) {
             a.remove();
             calc();
           }
@@ -320,8 +462,8 @@
           out.className = "";
           out.textContent = valid
             ? money(total)
-            : "Kiểm tra " +
-              (missing.map((i) => labels[i]).join(", ") || "số tiền");
+            : tr("Kiểm tra ") +
+              (missing.map((i) => tr(labels[i])).join(", ") || tr("số tiền"));
           return {
             a,
             out,
@@ -335,18 +477,18 @@
           ready.length +
           "/" +
           rows.length +
-          " phương án đủ dữ liệu và đã xác nhận đạt. " +
+          tr(" phương án đủ dữ liệu và đã xác nhận đạt. ") +
           (ready.length < 2
-            ? "Cần ít nhất hai để so sánh."
-            : "Mức thấp nhất trong nhóm này là " + money(ready[0].total));
+            ? tr("Cần ít nhất hai để so sánh.")
+            : tr("Mức thấp nhất trong nhóm này là ") + money(ready[0].total));
         for (let r of rows)
-          if (!r.ok) r.out.append(" · Chưa xếp hạng");
+          if (!r.ok) r.out.append(" · " + tr("Chưa xếp hạng"));
           else if (ready.length > 1) {
             let d = r.total - ready[0].total;
             r.out.className = "ok";
             if (!d) r.a.className = "best";
             let b = document.createElement("b");
-            b.textContent = d ? "Cao hơn " + money(d) : "Chi phí thấp nhất";
+            b.textContent = d ? tr("Cao hơn ") + money(d) : tr("Chi phí thấp nhất");
             r.out.append(b);
           }
       }
@@ -355,7 +497,7 @@
       add();
       const nav = document.querySelector("nav"),
         tools = [["mua", "Báo giá"]],
-        fmt = (x) => x.toLocaleString("vi-VN", { maximumFractionDigits: 3 }),
+        fmt = (x) => x.toLocaleString(locale(), { maximumFractionDigits: 3 }),
         cash = (x) => money(Math.round(x));
       function el(tag, parent, label) {
         let a = document.createElement(tag);
@@ -407,7 +549,7 @@
               : i.value.trim(),
           );
           if (inputs.some((i) => !i.value.trim() || !i.validity.valid)) {
-            result.textContent = "Nhập đủ các ô và kiểm tra đơn vị, giới hạn.";
+            result.textContent = tr("Nhập đủ các ô và kiểm tra đơn vị, giới hạn.");
             return;
           }
           try {
@@ -416,13 +558,14 @@
               if (/NaN|∞|Invalid Date/.test(v))
                 throw Error("Giá trị vượt giới hạn.");
               let row = el("div", result);
-              el("span", row, key);
-              el("b", row, v);
+              el("span", row, tr(key));
+              el("b", row, key === "Hoàn vốn" && english ? (v.endsWith(" năm") ? v.replace(/ năm$/, v === "1 năm" ? " year" : " years") : tr(v)) : v);
             }
           } catch (e) {
-            result.textContent = e.message;
+            result.textContent = tr(e.message);
           }
         }
+        refresh.push(update);
         grid.oninput = () => update();
         if (run) run.onclick = () => update(true);
         reset.onclick = () => {
@@ -508,7 +651,9 @@
       function entry(list, label) {
         let row = el("div", list),
           span = el("span", row, label);
-        el("button", row, "Bỏ").onclick = () => row.remove();
+        const remove = el("button", row, "Bỏ");
+        translateLabels(row);
+        remove.onclick = () => row.remove();
         return span;
       }
       panel(
@@ -577,7 +722,8 @@
           ["Địa chỉ HTTPS", 0, 0, "url"],
         ],
         (name, url, list) => {
-          let u = new URL(url);
+          let u;
+          try { u = new URL(url); } catch { throw Error("Dùng URL HTTPS công khai sạch, không kèm tham số."); }
           if (
             u.protocol !== "https:" ||
             u.username ||
@@ -621,6 +767,20 @@
         document.body,
         "Trang công khai · Xử lý trong trình duyệt · Không tự lưu. Kiểm tra bản in trước khi chia sẻ.",
       );
+      function chooseLanguage(en) {
+        english = en;
+        document.documentElement.lang = en ? "en" : "vi";
+        document.title = "Vinh Tools | " + tr("Sổ tay vận hành");
+        nav.setAttribute("aria-label", tr("Công cụ"));
+        translateLabels(document.body);
+        document.getElementById("vi").setAttribute("aria-pressed", String(!en));
+        document.getElementById("en").setAttribute("aria-pressed", String(en));
+        calc();
+        refresh.forEach(update => update());
+      }
+      document.getElementById("vi").onclick = () => chooseLanguage(false);
+      document.getElementById("en").onclick = () => chooseLanguage(true);
+      chooseLanguage(false);
     </script>
   </body>
 </html>
