@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+  /><title>Vinh Tools | Sổ tay vận hành</title>
+  <style>
+    body {
+      margin: 5% auto;
+      padding: 0 4%;
+      max-width: 1100px;
+      background: #eff4f5;
+      color: #153344;
+      font: 16px/1.5 system-ui;
+    }
+    header {
+      background: #123345;
+      color: white;
+      border-radius: 20px;
+      padding: 26px;
+    }
+    small {
+      color: #77e2ca;
+      letter-spacing: 2px;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 38px);
+      margin: 8px 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    article {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    input,
+    select,
+    button {
+      box-sizing: border-box;
+      border: 1px solid #ccdade;
+      padding: 9px;
+      border-radius: 8px;
+      font: inherit;
+      width: 100%;
+      color: inherit;
+      background: white;
+    }
+    button {
+      width: auto;
+      cursor: pointer;
+      background: #00695e;
+      color: white;
+      margin: 4px;
+    }
+    b {
+      font-size: 20px;
+      display: block;
+    }
+    output {
+      color: #975105;
+    }
+    .ok {
+      color: #00695e;
+    }
+    .best {
+      border-color: #00957e;
+    }
+    @media print {
+      button {
+        display: none;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        color: black;
+      }
+      article {
+        break-inside: avoid;
+      }
+      main {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+  <style>
+    body {
+      margin: 28px auto 90px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 18px 0;
+    }
+    button {
+      margin: 2px;
+      border: 0;
+      padding: 10px 15px;
+      font-weight: 600;
+    }
+    nav button {
+      color: #224558;
+      background: white;
+    }
+    nav button[aria-pressed="true"],
+    button:hover {
+      background: #104358;
+      color: white;
+    }
+    button:focus-visible,
+    input:focus,
+    select:focus {
+      outline: 3px solid #32bcab;
+    }
+    section {
+      background: white;
+      padding: clamp(15px, 3vw, 34px);
+      border-radius: 20px;
+    }
+    section header {
+      padding: 15px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 25px;
+    }
+    h3 {
+      margin: 0;
+    }
+    header {
+      background: linear-gradient(115deg, #0b263c, #09545a);
+    }
+    header h1 {
+      margin: 0 0 4px;
+    }
+    header small {
+      font-weight: 700;
+    }
+    article {
+      background: #f2f7f7;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+    input,
+    select {
+      margin-top: 5px;
+      font-size: 16px;
+    }
+    label {
+      font-weight: 550;
+    }
+    .results {
+      background: #e7f6f2;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+      color: #005a51;
+    }
+    .results div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #c6e3de;
+    }
+    p,
+    footer {
+      color: #455f71;
+    }
+    footer {
+      font-size: 14px;
+      margin-top: 18px;
+    }
+    a {
+      color: #005a51;
+    }
+    #cards {
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+    }
+    header p {
+      color: white;
+      margin: 0;
+    }
+    button.secondary {
+      background: #e2ebef;
+      color: #19374a;
+    }
+    @media print {
+      nav,
+      button,
+      footer,
+      body > header {
+        display: none !important;
+      }
+      section {
+        padding: 0;
+      }
+      article {
+        break-inside: avoid;
+      }
+      section header,
+      section header * {
+        color: black;
+        background: white;
+      }
+      #cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <small>VINH TOOLS &nbsp; / &nbsp; 07 CÔNG CỤ</small>
+      <h1>Sổ tay vận hành</h1>
+      <p>
+        Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải
+        lại trang.
+      </p>
+    </header>
+    <nav aria-label="Công cụ"></nav>
+    <section id="mua">
+      <h2>Chi phí về nhà máy</h2>
+      <div class="results" id="summary"></div>
+      <p>
+        So cùng số lượng và phạm vi cung cấp. Nhập tổng giá chào cho cả lô. Các
+        khoản bổ sung tính bằng VND, chỉ nhập phần chưa có trong giá chào. Nhập
+        0 nếu đã bao gồm hoặc không phát sinh, để trống nếu chưa rõ.
+      </p>
+      <button onclick="add()">＋ Thêm phương án</button>
+      <main id="cards"></main>
+      <p>
+        Chỉ dùng số liệu giả định. Không nhập thông tin nội bộ. Trang không lưu
+        dữ liệu sau khi tải lại. Hãy lưu PDF trước khi đóng.
+      </p>
+    </section>
+    <script>
+      const money = (x) => x.toLocaleString("vi-VN") + " ₫",
+        labels = [
+          "Phương án",
+          "Giá chào cả lô",
+          "Đồng tiền",
+          "Tỷ giá VND / USD",
+          "Vận chuyển và giao nhận",
+          "Thuế và phí không được hoàn",
+          "Lắp đặt, chạy thử và chi phí khác",
+          "Kỹ thuật và an toàn",
+        ];
+      function add(values = []) {
+        let a = document.createElement("article");
+        a.innerHTML =
+          labels
+            .map(
+              (l, i) =>
+                "<label>" +
+                l +
+                ([2, 7].includes(i)
+                  ? "<select>" +
+                    (i === 2
+                      ? ["VND", "USD"]
+                      : ["Chờ xác nhận", "Đã xác nhận đạt", "Không đạt"]
+                    )
+                      .map((v) => "<option>" + v + "</option>")
+                      .join("") +
+                    "</select>"
+                  : '<input autocomplete="off" spellcheck="false" ' +
+                    (i
+                      ? "type=number min=0 step=any"
+                      : 'placeholder="Tên hoặc mã"') +
+                    ">") +
+                "</label>",
+            )
+            .join("") + "<output></output><br><button> Bỏ phương án </button>";
+        cards.append(a);
+        values.forEach(
+          (v, i) => (a.querySelectorAll("input,select")[i].value = v),
+        );
+        a.querySelector("button").onclick = () => {
+          if (confirm("Bỏ phương án này?")) {
+            a.remove();
+            calc();
+          }
+        };
+        calc();
+      }
+      function calc() {
+        let rows = [...cards.children].map((a) => {
+          let f = [...a.querySelectorAll("input,select")],
+            usd = f[2].value === "USD";
+          f[3].parentElement.hidden = !usd;
+          let v = f.map((e) => +e.value),
+            missing = [1, ...(usd ? [3] : []), 4, 5, 6].filter(
+              (i) => !f[i].value || v[i] < 0 || (i < 4 && !v[i]),
+            );
+          let total = Math.round(v[1] * (usd ? v[3] : 1) + v[4] + v[5] + v[6]),
+            out = a.querySelector("output"),
+            valid = !missing.length && Number.isSafeInteger(total) && total > 0;
+          a.className = "";
+          out.className = "";
+          out.textContent = valid
+            ? money(total)
+            : "Kiểm tra " +
+              (missing.map((i) => labels[i]).join(", ") || "số tiền");
+          return {
+            a,
+            out,
+            total,
+            name: f[0].value.trim(),
+            ok: valid && !!f[0].value.trim() && f[7].selectedIndex === 1,
+          };
+        });
+        let ready = rows.filter((r) => r.ok).sort((a, b) => a.total - b.total);
+        summary.textContent =
+          ready.length +
+          "/" +
+          rows.length +
+          " phương án đủ dữ liệu và đã xác nhận đạt. " +
+          (ready.length < 2
+            ? "Cần ít nhất hai để so sánh."
+            : "Mức thấp nhất trong nhóm này là " + money(ready[0].total));
+        for (let r of rows)
+          if (!r.ok) r.out.append(" · Chưa xếp hạng");
+          else if (ready.length > 1) {
+            let d = r.total - ready[0].total;
+            r.out.className = "ok";
+            if (!d) r.a.className = "best";
+            let b = document.createElement("b");
+            b.textContent = d ? "Cao hơn " + money(d) : "Chi phí thấp nhất";
+            r.out.append(b);
+          }
+      }
+      cards.oninput = calc;
+      add();
+      add();
+      const nav = document.querySelector("nav"),
+        tools = [["mua", "Báo giá"]],
+        fmt = (x) => x.toLocaleString("vi-VN", { maximumFractionDigits: 3 }),
+        cash = (x) => money(Math.round(x));
+      function el(tag, parent, label) {
+        let a = document.createElement(tag);
+        parent.append(a);
+        if (label != null) a.textContent = label;
+        return a;
+      }
+      function panel(id, name, title, note, fields, fn, action) {
+        let p = el("section", document.body);
+        p.id = id;
+        tools.push([id, name]);
+        el("h2", p, title);
+        el("p", p, note);
+        let grid = el("div", p);
+        grid.className = "grid";
+        let inputs = fields.map((field) => {
+          let [label, min = 0, max = 1e15, kind = "number"] = field,
+            l = el("label", grid, label),
+            i = el(Array.isArray(kind) ? "select" : "input", l);
+          if (Array.isArray(kind))
+            kind.forEach((s, k) => {
+              el("option", i, s).value = k;
+            });
+          else {
+            i.type = kind;
+            if (kind === "number") {
+              i.min = min;
+              i.max = max;
+              i.step = "any";
+            }
+          }
+          i.autocomplete = "off";
+          i.spellcheck = false;
+          return i;
+        });
+        let run = action ? el("button", p, action) : null,
+          reset = el("button", p, "Nhập lại");
+        reset.className = "secondary";
+        let result = el("div", p);
+        result.className = "results";
+        result.setAttribute("aria-live", "polite");
+        let list = action ? el("div", p) : null;
+        if (list) list.className = "results";
+        function update(save = false) {
+          result.replaceChildren();
+          let nums = inputs.map((i) =>
+            ["number", "select-one"].includes(i.type)
+              ? Number(i.value)
+              : i.value.trim(),
+          );
+          if (inputs.some((i) => !i.value.trim() || !i.validity.valid)) {
+            result.textContent = "Nhập đủ các ô và kiểm tra đơn vị, giới hạn.";
+            return;
+          }
+          try {
+            let values = fn(...nums, save ? list : null);
+            for (let [key, v] of Object.entries(values)) {
+              if (/NaN|∞|Invalid Date/.test(v))
+                throw Error("Giá trị vượt giới hạn.");
+              let row = el("div", result);
+              el("span", row, key);
+              el("b", row, v);
+            }
+          } catch (e) {
+            result.textContent = e.message;
+          }
+        }
+        grid.oninput = () => update();
+        if (run) run.onclick = () => update(true);
+        reset.onclick = () => {
+          inputs.forEach((i) =>
+            i.tagName === "SELECT" ? (i.selectedIndex = 0) : (i.value = ""),
+          );
+          update();
+        };
+        update();
+      }
+      const pos = 1e-9;
+      panel(
+        "dien",
+        "Điện",
+        "Dòng điện, công suất và sụt áp",
+        "Ước tính AC hình sin, tải ổn định, hệ số công suất trễ. Ba pha cân bằng dùng điện áp dây. Nhập R và X mỗi pha tại điều kiện vận hành. Không dùng kết quả để duyệt cáp, bảo vệ hoặc thao tác điện.",
+        [
+          ["Hệ điện", 0, 0, ["Ba pha", "Một pha"]],
+          ["Biết trước", 0, 0, ["Công suất điện vào (kW)", "Dòng tải (A)"]],
+          ["Giá trị đã biết", pos],
+          ["Điện áp (V)", pos],
+          ["cos φ (0 < PF ≤ 1)", pos, 1],
+          ["Chiều dài một chiều (m)"],
+          ["R (Ω/km)"],
+          ["X (Ω/km)"],
+        ],
+        (phase, mode, n, u, p, l, r, x) => {
+          let k = phase ? 1 : Math.sqrt(3),
+            i = mode ? n : (n * 1000) / (k * u * p),
+            d =
+              (((phase ? 2 : k) * i * l) / 1000) *
+              (r * p + x * Math.sqrt(1 - p * p));
+          return {
+            "Dòng tải": fmt(i) + " A",
+            "Công suất tác dụng": fmt((k * u * i * p) / 1000) + " kW",
+            "Sụt áp ước tính": fmt(d) + " V · " + fmt((d / u) * 100) + " %",
+          };
+        },
+      );
+      panel(
+        "nang-luong",
+        "Năng lượng",
+        "Điện năng và hoàn vốn",
+        "So sánh cùng số giờ chạy, cùng đơn giá bình quân. Hoàn vốn đơn giản chỉ xét tiền điện.",
+        [
+          ["Tải cũ (kW)"],
+          ["Tải mới (kW)"],
+          ["Giờ chạy/năm", 0, 8784],
+          ["Giá điện (đ/kWh)"],
+          ["Đầu tư (đ)"],
+        ],
+        (a, b, h, g, c) => {
+          let s = (a - b) * h * g;
+          return {
+            "Điện cũ → mới (kWh/năm)": fmt(a * h) + " → " + fmt(b * h),
+            "Điện tiết kiệm/năm": fmt((a - b) * h) + " kWh",
+            "Tiền tiết kiệm/năm": cash(s),
+            "Hoàn vốn":
+              s > 0 ? fmt(c / s) + " năm" : "Không có tiết kiệm dương",
+          };
+        },
+      );
+      panel(
+        "bcer",
+        "BCER",
+        "Mô phỏng tổn thất lao động",
+        "Một kịch bản độc lập. Dùng giờ sản xuất thực mất sau dự phòng. Không cộng lặp tần suất chung cho nhiều nguyên nhân. Chưa gồm vật tư, doanh thu hoặc thiệt hại khác.",
+        [
+          ["Số người bị ảnh hưởng"],
+          ["Giờ mất/người/sự kiện"],
+          ["Đơn giá OT (đ/người·giờ)"],
+          ["Tần suất (sự kiện/năm)"],
+        ],
+        (n, h, g, f) => {
+          if (!Number.isInteger(n)) throw Error("Số người phải là số nguyên.");
+          return {
+            "Giờ công/sự kiện": fmt(n * h),
+            "Tổn thất/sự kiện": cash(n * h * g),
+            "Kỳ vọng/năm": cash(n * h * g * f),
+          };
+        },
+      );
+      function entry(list, label) {
+        let row = el("div", list),
+          span = el("span", row, label);
+        el("button", row, "Bỏ").onclick = () => row.remove();
+        return span;
+      }
+      panel(
+        "bao-tri",
+        "Bảo trì",
+        "Lập lịch bảo trì",
+        "Dùng mã giả định. Tính theo ngày gốc, giới hạn ở cuối tháng ngắn. Lịch chỉ nằm trong tab này, không gửi nhắc tự động.",
+        [
+          ["Mã thiết bị", 0, 0, "text"],
+          ["Ngày PM gần nhất", 0, 0, "date"],
+          ["Chu kỳ (tháng)", 1, 120],
+          ["Số kỳ", 1, 24],
+        ],
+        (name, start, m, n, list) => {
+          if (!Number.isInteger(m) || !Number.isInteger(n))
+            throw Error("Chu kỳ và số kỳ phải nguyên.");
+          let [y, b, d] = start.split("-").map(Number);
+          if (y < 1900 || y > 9700) throw Error("Kiểm tra năm.");
+          let dates = Array.from({ length: n }, (_, j) => {
+            let month = b - 1 + (j + 1) * m;
+            return new Date(
+              y,
+              month,
+              Math.min(d, new Date(y, month + 1, 0).getDate()),
+            ).toLocaleDateString("vi-VN");
+          });
+          if (list) entry(list, name + " · " + dates.join(" · "));
+          return {
+            "Kỳ tiếp theo": dates[0],
+            "Lịch dự kiến": dates.join(" · "),
+          };
+        },
+        "Thêm vào lịch",
+      );
+      panel(
+        "tai-chinh",
+        "Tài chính",
+        "ROI, TCO và NPV",
+        "So sánh với giữ nguyên hiện trạng. Dòng tiền đều cuối năm, không xét thuế, lạm phát hay giá trị thanh lý. TCO chưa chiết khấu. ROI tính trên vốn ban đầu cho cả kỳ.",
+        [
+          ["Vốn đầu tư (đ)", 1],
+          ["Chi phí hiện tại (đ/năm)"],
+          ["Chi phí mới (đ/năm)"],
+          ["Số năm", 1, 100],
+          ["Chiết khấu (%/năm)", 0, 100],
+        ],
+        (c, a, b, n, r) => {
+          if (!Number.isInteger(n)) throw Error("Số năm phải nguyên.");
+          let s = a - b,
+            ann = r ? -Math.expm1(-n * Math.log1p(r / 100)) / (r / 100) : n;
+          return {
+            "TCO hiện tại": cash(a * n),
+            "TCO phương án mới": cash(c + b * n),
+            "ROI cả kỳ": fmt(((s * n - c) / c) * 100) + " %",
+            "NPV gia tăng": cash(s * ann - c),
+          };
+        },
+      );
+      panel(
+        "lien-ket",
+        "Liên kết",
+        "Liên kết cá nhân",
+        "Chỉ dùng địa chỉ HTTPS công khai. Không nhập liên kết nội bộ, mã truy cập hoặc thông tin đăng nhập. Chỉ truy cập trang đích khi bấm liên kết.",
+        [
+          ["Tên gợi nhớ", 0, 0, "text"],
+          ["Địa chỉ HTTPS", 0, 0, "url"],
+        ],
+        (name, url, list) => {
+          let u = new URL(url);
+          if (
+            u.protocol !== "https:" ||
+            u.username ||
+            u.password ||
+            u.search ||
+            u.hash ||
+            !u.hostname.includes(".") ||
+            /^[\d.]+$/.test(u.hostname)
+          )
+            throw Error("Dùng URL HTTPS công khai sạch, không kèm tham số.");
+          if (list) {
+            let a = el("a", entry(list, ""), name + " · " + u.hostname);
+            a.href = u.href;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          return { "Tên miền đích": u.hostname };
+        },
+        "Thêm liên kết",
+      );
+      tools.forEach(([id, name]) => {
+        let b = el("button", nav, name);
+        b.onclick = () => {
+          location.hash = id;
+        };
+      });
+      function show() {
+        let id =
+          tools.find(([k]) => k === location.hash.slice(1))?.[0] || "mua";
+        tools.forEach(([k], i) => {
+          document.getElementById(k).hidden = k !== id;
+          nav.children[i].setAttribute("aria-pressed", String(k === id));
+        });
+        window.scrollTo(0, 0);
+      }
+      window.onhashchange = show;
+      show();
+      el("button", document.body, "In / Lưu PDF").onclick = () => print();
+      el(
+        "footer",
+        document.body,
+        "Trang công khai · Xử lý trong trình duyệt · Không tự lưu. Kiểm tra bản in trước khi chia sẻ.",
+      );
+    </script>
+  </body>
+</html>
