@@ -12,7 +12,8 @@ function checkPage() {
   try {
     const tabs = [...document.querySelectorAll("nav button")];
     const legacy = document.querySelector("header small").textContent.includes("v0.2.0");
-    check(tabs.length === (legacy ? 7 : 8), "Unexpected tool count");
+    const utilities = !/v0\.[23]\./.test(document.querySelector("header small").textContent);
+    check(tabs.length === (legacy ? 7 : utilities ? 11 : 8), "Unexpected tool count");
     const quotes = [...document.querySelectorAll("#cards article")];
     check(quotes.length === 2, "Expected two empty quotes");
     function fillQuote(index, values) {
@@ -46,7 +47,7 @@ function checkPage() {
     language("en");
     check(document.documentElement.lang === "en", "English page language");
     check(text("#cards").includes("Check Exchange rate"), "Missing exchange rate in English");
-    check(tabs.map(t => t.textContent).join("/") === "Quotes/Electrical/Energy/BCER/Maintenance/Finance/Links" + (legacy ? "" : "/Reliability"), "English navigation");
+    check(tabs.map(t => t.textContent).join("/") === "Quotes/Electrical/Energy/BCER/Maintenance/Finance/Links" + (legacy ? "" : "/Reliability") + (utilities ? "/Compressed air/HVAC/Solar" : ""), "English navigation");
     fillQuote(0, ["A", 100, 1, 25000, 0, 0, 0, 1]);
     check(winners().length === 2 && text("#summary").includes("2,500,000"), "English quote totals");
     fillPanel("dien", [1, 0, 2, 200, 1, 100, 1, 0]);
@@ -109,6 +110,31 @@ function checkPage() {
       check(text("#reliability .results").includes("97,5 %"), "Vietnamese decimal");
       expectReliability([24,1,1,0,0], "Chưa có lần khôi phục", "Còn một sự cố mở");
       expectReliability([24,25,1,1,0], "Giờ dừng vượt");
+    }
+    if (utilities) {
+      const verify = (id, values, ...expected) => {
+        fillPanel(id, values);
+        for (const value of expected)
+          check(text("#" + id + " .results").includes(value), id + " expected " + value);
+      };
+      language("en");
+      verify("cda", [0,0.1,2000,2000], "0 kWh");
+      verify("cda", [-1,0.1,2000,2000], "Complete every field");
+      verify("cda", [1,0.1,8785,2000], "Complete every field");
+      verify("cda", [0.5,0.1,2000,2000], "60,000 m³", "3 kW", "6,000 kWh", "12,000,000 ₫");
+      verify("hvac", [36,12,7,50], "colder");
+      verify("hvac", [36,7,7,50], "0 kW");
+      verify("hvac", [36,7,12,0], "Complete every field");
+      verify("hvac", [36,7,12,50], "5 K", "209.3 kW", "4.186");
+      verify("solar", [100,1200,0,2000], "0 ₫");
+      verify("solar", [100,1200,100,2000], "240,000,000 ₫");
+      verify("solar", [100,1200,101,2000], "Complete every field");
+      verify("solar", [100,1200,75,2000], "120,000 kWh", "90,000 kWh", "30,000 kWh", "180,000,000 ₫");
+      language("vi");
+      check(text("#cda .results").includes("12.000.000 ₫"), "Vietnamese air cost");
+      check(text("#hvac .results").includes("4,186"), "Vietnamese COP");
+      check(text("#solar .results").includes("180.000.000 ₫"), "Vietnamese solar savings");
+      verify("hvac", [36,12,7,50], "Nước hồi lạnh hơn");
     }
     document.title = "VT_CHECK_OK";
   } catch (error) {
