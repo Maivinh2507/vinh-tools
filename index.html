@@ -242,7 +242,7 @@
         <button id="vi" lang="vi" type="button">Tiếng Việt</button>
         <button id="en" lang="en" type="button">English</button>
       </div>
-      <small>VINH TOOLS &nbsp; / &nbsp; v0.2.0</small>
+      <small>VINH TOOLS &nbsp; / &nbsp; v0.3.0</small>
       <h1>Sổ tay vận hành</h1>
       <p>
         Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải
@@ -267,6 +267,29 @@
     </section>
     <script>
       const translations = {
+  "Độ tin cậy": "Reliability",
+  "MTBF, MTTR và độ sẵn sàng": "MTBF, MTTR and availability",
+  "Một thiết bị hoạt động tốt đầu kỳ. Chỉ tính giờ yêu cầu vận hành, loại trừ bảo trì có kế hoạch. Giờ dừng gồm cả chờ vật tư và sự cố chưa xong. Giờ sửa chỉ tính thời gian sửa trực tiếp của các lần đã khôi phục, không cộng giờ công. Ví dụ theo thứ tự các ô: 480, 12, 4, 4, 8.": "One repairable asset, operational at the start. Use required service hours excluding planned maintenance. Include waiting time and ongoing outages in downtime. Count only active repair time for completed restorations, not person-hours. Example in field order: 480, 12, 4, 4, 8.",
+  "Giờ yêu cầu vận hành": "Required service hours",
+  "Giờ dừng do sự cố": "Unplanned downtime (h)",
+  "Số sự cố": "Failures",
+  "Số lần đã khôi phục": "Completed restorations",
+  "Tổng giờ sửa của các lần đã khôi phục": "Total active repair hours for completed restorations",
+  "Số sự cố và số lần khôi phục phải là số nguyên.": "Failures and restorations must be whole numbers.",
+  "Mỗi sự cố có một lần khôi phục. Chỉ được còn tối đa một sự cố mở.": "Allow one restoration per failure and at most one open failure.",
+  "Giờ dừng vượt số giờ yêu cầu vận hành.": "Downtime exceeds required service hours.",
+  "Có giờ dừng do sự cố nhưng số sự cố bằng 0.": "Downtime was entered without a failure.",
+  "Chỉ tính giờ sửa đã hoàn tất và không vượt tổng giờ dừng.": "Use only completed repair time, no greater than total downtime.",
+  "Thời gian hoạt động": "Uptime",
+  "MTBF · Trung bình giữa hai sự cố": "MTBF · Mean time between failures",
+  "Chưa có sự cố": "No failures observed",
+  "MTTR · Thời gian sửa trung bình": "MTTR · Mean time to repair",
+  "Chưa có lần khôi phục": "No completed restorations",
+  "Độ sẵn sàng quan sát": "Observed availability",
+  "Lưu ý": "Note",
+  "Còn một sự cố mở. MTTR chỉ tính các lần đã khôi phục.": "One failure remains open. MTTR uses completed restorations only.",
+  "Kiểm tra dữ liệu": "Check data",
+  "Có sự cố nhưng giờ dừng bằng 0. Kiểm tra độ chính xác ghi nhận.": "Failures with zero downtime. Verify recording precision.",
   "Sổ tay vận hành": "Operations toolkit",
   "Chỉ dùng dữ liệu giả định hoặc công khai. Nội dung nhập sẽ mất khi tải lại trang.": "Use public or synthetic data only. Reloading the page clears all entries.",
   "Công cụ": "Tools",
@@ -559,7 +582,7 @@
                 throw Error("Giá trị vượt giới hạn.");
               let row = el("div", result);
               el("span", row, tr(key));
-              el("b", row, key === "Hoàn vốn" && english ? (v.endsWith(" năm") ? v.replace(/ năm$/, v === "1 năm" ? " year" : " years") : tr(v)) : v);
+              el("b", row, key === "Hoàn vốn" && english ? (v.endsWith(" năm") ? v.replace(/ năm$/, v === "1 năm" ? " year" : " years") : tr(v)) : id === "reliability" ? tr(v) : v);
             }
           } catch (e) {
             result.textContent = tr(e.message);
@@ -743,6 +766,46 @@
           return { "Tên miền đích": u.hostname };
         },
         "Thêm liên kết",
+      );
+      panel(
+        "reliability",
+        "Độ tin cậy",
+        "MTBF, MTTR và độ sẵn sàng",
+        "Một thiết bị hoạt động tốt đầu kỳ. Chỉ tính giờ yêu cầu vận hành, loại trừ bảo trì có kế hoạch. Giờ dừng gồm cả chờ vật tư và sự cố chưa xong. Giờ sửa chỉ tính thời gian sửa trực tiếp của các lần đã khôi phục, không cộng giờ công. Ví dụ theo thứ tự các ô: 480, 12, 4, 4, 8.",
+        [
+          ["Giờ yêu cầu vận hành", pos],
+          ["Giờ dừng do sự cố"],
+          ["Số sự cố"],
+          ["Số lần đã khôi phục"],
+          ["Tổng giờ sửa của các lần đã khôi phục"],
+        ],
+        (scheduled, down, failures, closed, repair) => {
+          if (![failures, closed].every(Number.isSafeInteger))
+            throw Error("Số sự cố và số lần khôi phục phải là số nguyên.");
+          if (closed > failures || failures - closed > 1)
+            throw Error("Mỗi sự cố có một lần khôi phục. Chỉ được còn tối đa một sự cố mở.");
+          if (down > scheduled)
+            throw Error("Giờ dừng vượt số giờ yêu cầu vận hành.");
+          if (!failures && down)
+            throw Error("Có giờ dừng do sự cố nhưng số sự cố bằng 0.");
+          if (repair > down || (!closed && repair))
+            throw Error("Chỉ tính giờ sửa đã hoàn tất và không vượt tổng giờ dừng.");
+          const up = scheduled - down;
+          const hours = value => value > 0 && value < 0.001 ? "< 0.001 h" : fmt(value) + " h";
+          const percent = up / scheduled * 100;
+          const results = {
+            "Thời gian hoạt động": hours(up),
+            "MTBF · Trung bình giữa hai sự cố": failures ? hours(up / failures) : "Chưa có sự cố",
+            "MTTR · Thời gian sửa trung bình": closed ? hours(repair / closed) : "Chưa có lần khôi phục",
+            "Độ sẵn sàng quan sát": down && percent >= 99.9995 ? "> 99.999 %" :
+              up && percent < 0.0005 ? "< 0.001 %" : fmt(percent) + " %",
+          };
+          if (failures !== closed)
+            results["Lưu ý"] = "Còn một sự cố mở. MTTR chỉ tính các lần đã khôi phục.";
+          if (failures && !down)
+            results["Kiểm tra dữ liệu"] = "Có sự cố nhưng giờ dừng bằng 0. Kiểm tra độ chính xác ghi nhận.";
+          return results;
+        },
       );
       tools.forEach(([id, name]) => {
         let b = el("button", nav, name);
