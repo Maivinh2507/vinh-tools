@@ -11,7 +11,8 @@ function checkPage() {
   };
   try {
     const tabs = [...document.querySelectorAll("nav button")];
-    check(tabs.length === 7, "Expected seven tools");
+    const legacy = document.querySelector("header small").textContent.includes("v0.2.0");
+    check(tabs.length === (legacy ? 7 : 8), "Unexpected tool count");
     const quotes = [...document.querySelectorAll("#cards article")];
     check(quotes.length === 2, "Expected two empty quotes");
     function fillQuote(index, values) {
@@ -45,7 +46,7 @@ function checkPage() {
     language("en");
     check(document.documentElement.lang === "en", "English page language");
     check(text("#cards").includes("Check Exchange rate"), "Missing exchange rate in English");
-    check(tabs.map(t => t.textContent).join("/") === "Quotes/Electrical/Energy/BCER/Maintenance/Finance/Links", "English navigation");
+    check(tabs.map(t => t.textContent).join("/") === "Quotes/Electrical/Energy/BCER/Maintenance/Finance/Links" + (legacy ? "" : "/Reliability"), "English navigation");
     fillQuote(0, ["A", 100, 1, 25000, 0, 0, 0, 1]);
     check(winners().length === 2 && text("#summary").includes("2,500,000"), "English quote totals");
     fillPanel("dien", [1, 0, 2, 200, 1, 100, 1, 0]);
@@ -80,6 +81,35 @@ function checkPage() {
       check(document.querySelectorAll("#bao-tri .results:last-child button").length === 1, "No duplicate PM rows");
       check(winners().length === 2 && text("#summary").includes(en ? "2,500,000" : "2.500.000"), "Quote selection retained");
     }
+    if (!legacy) {
+      const expectReliability = (values, ...parts) => {
+        fillPanel("reliability", values);
+        const result = text("#reliability .results");
+        for (const part of parts)
+          check(result.includes(part), "Reliability " + values + " expected " + part);
+      };
+      language("en");
+      expectReliability([480,12,4,4,8], "468 h", "117 h", "2 h", "97.5 %");
+      expectReliability([480,12,4,3,6], "117 h", "2 h", "One failure remains open");
+      expectReliability([480,0,0,0,0], "No failures observed", "No completed restorations", "100 %");
+      expectReliability([24,24,1,0,0], "No completed restorations", "0 %");
+      expectReliability([24,0,1,1,0], "Verify recording precision");
+      expectReliability([10,1,1,1,2], "completed repair time");
+      expectReliability([10,1,0,0,0], "without a failure");
+      expectReliability([10,1,1,2,0], "one restoration");
+      expectReliability([10,1,2,0,0], "one restoration");
+      expectReliability([10,1,1.5,1,1], "whole numbers");
+      expectReliability([10,11,1,1,1], "exceeds");
+      expectReliability([10,1,1,0,1], "completed repair time");
+      expectReliability([0,0,0,0,0], "Complete every field");
+      expectReliability([10,-1,1,1,0], "Complete every field");
+      expectReliability([1000,0.001,1,1,0.001], "> 99.999 %");
+      expectReliability([480,12,4,4,8], "97.5 %");
+      language("vi");
+      check(text("#reliability .results").includes("97,5 %"), "Vietnamese decimal");
+      expectReliability([24,1,1,0,0], "Chưa có lần khôi phục", "Còn một sự cố mở");
+      expectReliability([24,25,1,1,0], "Giờ dừng vượt");
+    }
     document.title = "VT_CHECK_OK";
   } catch (error) {
     document.title = "Failure - " + error.message;
@@ -97,7 +127,7 @@ try {
   ], { encoding: "utf8", timeout: 30000 });
   const title = dom.match(/<title>(.*?)<\/title>/)?.[1];
   if (title !== "VT_CHECK_OK") throw new Error(title || "Browser check did not finish");
-  console.log("Bilingual checks passed for all seven tools, including five quote ranking cases.");
+  console.log("Bilingual checks passed for all tools, including five quote ranking cases.");
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
