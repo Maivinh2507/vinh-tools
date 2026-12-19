@@ -1,6 +1,6 @@
 # Vinh Tools · Open Engineering Toolkit
 
-Eight small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. Switch between **Tiếng Việt** and **English** in all eight tools without losing entries. All examples are synthetic.
+Eleven small tools for maintenance and facility planners. Compare delivered costs, estimate electricity savings or plan a preventive maintenance cycle directly in a browser. Switch between **Tiếng Việt** and **English** in all eleven tools without losing entries. All examples are synthetic.
 
 [Live demo](https://vinh-tools-5y6nhq.heyweb.page/) · [Latest release](https://github.com/Maivinh2507/vinh-tools/releases/latest) · [Test runs](https://github.com/Maivinh2507/vinh-tools/actions)
 
@@ -23,10 +23,25 @@ Choose Năng lượng. Enter 5 kW before, 3 kW after, 1,000 hours/year, 2,000 VN
 | Bảo trì | Calendar months from a fixed anchor day, capped at month end. No reminders. |
 | Tài chính | Constant year-end savings. TCO excludes discounting. ROI spans the whole period. NPV deducts initial cost and ignores taxes and resale. |
 | Liên kết | Temporary HTTPS bookmarks. Following a link contacts the external destination. |
+| Khí nén | Compressed air loss estimate. |
+| HVAC | Water-side cooling load and chiller COP. |
+| Điện mặt trời | Net generation and avoided purchases. |
 | Độ tin cậy | MTBF, MTTR and observed availability for one asset. |
 
 These estimates cannot establish electrical safety, equipment suitability or compliance. Verify inputs and results independently before making decisions.
 
+
+## Utilities · Tiện ích
+
+Use synthetic inputs in the order shown. All prices are VND. These estimates do not size equipment or establish export rights.
+
+| Tool | Formula | Example |
+| --- | --- | --- |
+| [Compressed air](https://vinh-tools-5y6nhq.heyweb.page/#cda) | Free-air leak rate × 60 × pressurized hours × specific energy | 0.5 m³/min × 60 × 2,000 h × 0.1 kWh/m³ = 6,000 kWh. At 2,000 VND/kWh the estimated annual cost is 12 million VND. |
+| [HVAC](https://vinh-tools-5y6nhq.heyweb.page/#hvac) | Plain water flow (m³/h) × return minus supply (K) × 4.186 / 3.6 | 36 m³/h, 7 °C supply and 12 °C return yield 209.3 kW cooling. With 50 kW electrical input the chiller COP is 4.186. |
+| [Solar](https://vinh-tools-5y6nhq.heyweb.page/#solar) | DC capacity × net AC yield × on-site share × avoided tariff | 100 kWp × 1,200 kWh/kWp/year × 75% × 2,000 VND/kWh = 180 million VND/year. No export revenue assumed. |
+
+**Nhập thử** — Khí nén (0,5 · 0,1 · 2000 · 2000), HVAC (36 · 7 · 12 · 50), điện mặt trời (100 · 1200 · 75 · 2000). Dùng dấu thập phân theo trình duyệt.
 
 ## Reliability · Độ tin cậy
 
